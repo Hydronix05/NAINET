@@ -13,7 +13,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 // ── GITHUB PAGES PROJECT BASE ──
 const APP_BASE = '/NAINET';
 function appPath(path = '') {
-  const clean = String(path || '').replace(/^\\/+|\\/+$/g, '');
+  const clean = String(path || '').replace(/^\/+|\/+$/g, '');
   return APP_BASE + (clean ? '/' + clean : '/');
 }
 
@@ -39,7 +39,7 @@ let _loadingEscapeDisabled = false;
 // ═══════════════════════════════════════════════════════════
 
 function getActivePageKey() {
-  const path = window.location.pathname.replace(/^\\/NAINET(?=\\/|$)/, '') || '/';
+  const path = window.location.pathname.replace(/^\/NAINET(?=\/|$)/, '') || '/';
   if (path === '/' || path === '/index.html') return 'home';
   if (path.startsWith('/chat')) return 'chat';
   if (path.startsWith('/profiles')) return 'profiles';
@@ -1110,7 +1110,7 @@ async function initPage(pageInitFn) {
 
       // ── TIMEOUT ENFORCEMENT ──
       // Skip the check on /timeout itself to avoid redirect loop
-      const isTimeoutPage = window.location.pathname.replace(/^\\/NAINET(?=\\/|$)/, '').startsWith('/timeout');
+      const isTimeoutPage = window.location.pathname.replace(/^\/NAINET(?=\/|$)/, '').startsWith('/timeout');
       if (!isTimeoutPage) {
         // Auto-clear expired timeouts (RPC handles both state + timeouts table)
         try {
