@@ -125,11 +125,11 @@ if ('serviceWorker' in navigator) {
 
     <!-- FORM -->
     <div class="field">
-      <label for="login-input">Email</label>
+      <label for="login-input">Username or Email</label>
       <input
         type="text"
         id="login-input"
-        placeholder="you@example.com"
+        placeholder="Enter your username or email"
         autocomplete="username"
         onkeydown="window.onEnter(event)"
       />
@@ -277,22 +277,38 @@ window.login = async function () {
   if (!raw) { showErr('Username or email is required'); return; }
   if (!password) { showErr('Password is required'); return; }
 
-  if (!raw.includes('@')) {
-    showErr('Please sign in using your email address.');
-    return;
-  }
-
   setLoading(true, 'signing in...');
 
-  const { error: signInErr } = await window.supabaseClient.auth.signInWithPassword({
-    email: raw,
-    password: password,
-  });
+  let signInErr = null;
+
+  if (raw.includes('@')) {
+    const result = await window.supabaseClient.auth.signInWithPassword({
+      email: raw.toLowerCase(),
+      password: password,
+    });
+    signInErr = result.error;
+  } else {
+    const { data, error } = await window.supabaseClient.functions.invoke('username-login', {
+      body: { username: raw.toLowerCase(), password }
+    });
+
+    if (error) {
+      signInErr = error;
+    } else if (data?.session?.access_token && data?.session?.refresh_token) {
+      const { error: sessionErr } = await window.supabaseClient.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      });
+      signInErr = sessionErr;
+    } else {
+      signInErr = new Error('Invalid login response');
+    }
+  }
 
   setLoading(false);
 
   if (signInErr) {
-    showErr("Wrong password, or this account doesn't exist.");
+    showErr("Wrong username/email or password. Please try again.");
     return;
   }
 
