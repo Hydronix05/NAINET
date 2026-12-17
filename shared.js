@@ -1,7 +1,7 @@
 // ── SUPABASE CLIENT ──
 // Using CDN version - supabase is already available globally
-const SUPABASE_URL = 'https://wojbqixkarjlvbgublsg.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvamJxaXhrYXJqbHZiZ3VibHNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwNjkxNDYsImV4cCI6MjEwMTY0NTE0Nn0.A2VpByFPSIi9bS8EkAh7VPsgjuiYFfgAyuwIz-sCcas';
+const SUPABASE_URL = 'https://bmwerowdsmbqivmavfmn.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_llmCT90sbiuI0YaBxxfY6w_07re_GHn';
 
 // supabase is already defined globally by the CDN script
 // Just initialize it with the URL and key
