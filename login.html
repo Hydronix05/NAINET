@@ -166,26 +166,35 @@ if ('serviceWorker' in navigator) {
 
     <div class="divider"></div>
 
-    <!-- NO ACCOUNT — REQUEST ACCESS -->
-    <div class="request-block">
+    <!-- DIRECT ACCOUNT CREATION -->
+    <div class="request-block" id="signup-block">
       <div class="request-title">
-        <i class="fas fa-id-card"></i>
-        Don't have an account yet?
+        <i class="fas fa-user-plus"></i>
+        Create your account
       </div>
-      <p class="request-sub">Join the CESC Hub community.</p>
-      <p class="request-desc">
-        CESC Hub is currently invite-only. If you're a CESC student, you can request
-        an account by sending us a registration email. We've prepared a simple form
-        for you — just fill in your details and tap send.
-      </p>
-      <button class="request-btn" id="request-btn" onclick="window.requestAccount()">
-        <i class="fas fa-envelope"></i>
-        Request an Account via Email
+      <p class="request-sub">New here? Sign up directly — no invitation required.</p>
+      <div class="field">
+        <label for="signup-username">Username</label>
+        <input type="text" id="signup-username" placeholder="Choose a username" autocomplete="username" maxlength="20"/>
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" placeholder="Create a password" autocomplete="new-password"/>
+      </div>
+      <div class="field">
+        <label for="signup-confirm-password">Confirm password</label>
+        <input type="password" id="signup-confirm-password" placeholder="Enter password again" autocomplete="new-password" onkeydown="window.signupEnter(event)"/>
+      </div>
+      <button class="request-btn" id="signup-btn" onclick="window.createAccount()">
+        <i class="fas fa-user-plus"></i>
+        <span id="signup-btn-text">Create Account</span>
       </button>
-      <p class="request-note">
-        Once your request has been reviewed and your account is ready, we'll notify
-        you by email. Please make sure your details are accurate.
-      </p>
+      <div class="msg error" id="signup-err"></div>
+      <p class="request-note">Use a valid email address. If email confirmation is enabled in Supabase, you'll still need to confirm it before signing in.</p>
     </div>
 
   </div>
@@ -337,38 +346,74 @@ window.login = async function () {
   window.location.href = '/';
 };
 
-// ─── REQUEST ACCOUNT (mailto:) ────────────────
-window.requestAccount = function () {
-  const to = 'irfanchowdhurycesc@gmail.com';
-  const subject = 'CESC Hub — Account Registration Request';
+// ─── DIRECT SIGNUP ────────────────────────────
+function showSignupErr(msg) {
+  const el = document.getElementById('signup-err');
+  el.textContent = msg;
+  el.className = 'msg error show';
+}
 
-  const body = [
-    'Hello CESC Hub Team,',
-    '',
-    "I'd like to request an account for CESC Hub, the student community platform for CESC students.",
-    '',
-    'Here are my details:',
-    '',
-    'Full Name:',
-    'Class:',
-    'Section:',
-    'Roll Number:',
-    '',
-    'I confirm that the information provided above is accurate.',
-    '',
-    'Please review my request and let me know by email once my account is ready.',
-    '',
-    'Thank you for your time!',
-    '',
-    'Best regards,',
-    'CESC Hub Applicant'
-  ].join('\r\n');
+window.signupEnter = function (e) {
+  if (e.key === 'Enter') window.createAccount();
+};
 
-  const mailtoUrl = 'mailto:' + encodeURIComponent(to)
-    + '?subject=' + encodeURIComponent(subject)
-    + '&body=' + encodeURIComponent(body);
+window.createAccount = async function () {
+  const username = document.getElementById('signup-username').value.trim().toLowerCase();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const password = document.getElementById('signup-password').value;
+  const confirmPassword = document.getElementById('signup-confirm-password').value;
+  const btn = document.getElementById('signup-btn');
+  const btnText = document.getElementById('signup-btn-text');
+  const errEl = document.getElementById('signup-err');
 
-  window.location.href = mailtoUrl;
+  errEl.className = 'msg error';
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    showSignupErr('Username must be 3–20 characters using letters, numbers, or underscores.');
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showSignupErr('Enter a valid email address.');
+    return;
+  }
+  if (password.length < 6) {
+    showSignupErr('Password must be at least 6 characters.');
+    return;
+  }
+  if (password !== confirmPassword) {
+    showSignupErr('Passwords do not match.');
+    return;
+  }
+
+  btn.disabled = true;
+  btnText.textContent = 'Creating account...';
+  try {
+    const { data: existing, error: lookupError } = await window.supabaseClient
+      .from('profiles').select('id').eq('username', username).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing) {
+      showSignupErr('That username is already taken.');
+      return;
+    }
+
+    const { data, error } = await window.supabaseClient.auth.signUp({
+      email,
+      password,
+      options: { data: { username, display_name: username } }
+    });
+    if (error) throw error;
+
+    if (data.session) {
+      window.location.href = '/onboarding';
+      return;
+    }
+    showSignupErr('Account created. If Supabase email confirmation is enabled, confirm your email before signing in.');
+  } catch (error) {
+    console.error('Account creation failed:', error);
+    showSignupErr(error.message || 'Could not create account. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = 'Create Account';
+  }
 };
 </script>
 
