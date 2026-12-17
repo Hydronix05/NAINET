@@ -387,14 +387,8 @@ window.createAccount = async function () {
   btn.disabled = true;
   btnText.textContent = 'Creating account...';
   try {
-    const { data: existing, error: lookupError } = await window.supabaseClient
-      .from('profiles').select('id').eq('username', username).maybeSingle();
-    if (lookupError) throw lookupError;
-    if (existing) {
-      showSignupErr('That username is already taken.');
-      return;
-    }
-
+    // Do not query profiles before authentication: anonymous users intentionally
+    // have no SELECT access to profile data. The database enforces username uniqueness.
     const { data, error } = await window.supabaseClient.auth.signUp({
       email,
       password,
