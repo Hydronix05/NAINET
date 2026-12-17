@@ -26,7 +26,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
+    navigator.serviceWorker.register('/NAINET/sw.js')
       .then(reg => console.log('✅ Service Worker registered'))
       .catch(err => console.log('❌ Service Worker failed:', err));
   });
@@ -107,12 +107,12 @@ window.addEventListener('appinstalled', () => {
         <span id="banner-streak-count">0</span>
         <span class="banner-streak-label">day streak</span>
       </div>
-      <a href="/wallet" class="banner-cein" id="banner-cein" title="Your CEIN balance">
+      <a href="/NAINET/wallet" class="banner-cein" id="banner-cein" title="Your CEIN balance">
         <i class="fas fa-coins"></i>
         <span id="banner-cein-count">0</span>
         <span class="banner-cein-label">CEIN</span>
       </a>
-      <a href="/chat" class="banner-btn">Open Chat <i class="fas fa-arrow-right"></i></a>
+      <a href="/NAINET/chat" class="banner-btn">Open Chat <i class="fas fa-arrow-right"></i></a>
     </div>
   </div>
 
