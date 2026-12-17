@@ -6,7 +6,7 @@
 <title>CESC Hub — Login</title>
 
 <!-- ── PWA META TAGS ── -->
-<link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CESC Hub">
@@ -30,7 +30,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/NAINET/sw.js')
+    navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('✅ Service Worker registered'))
       .catch(err => console.log('❌ Service Worker failed:', err));
   });
