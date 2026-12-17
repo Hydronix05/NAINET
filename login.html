@@ -125,11 +125,11 @@ if ('serviceWorker' in navigator) {
 
     <!-- FORM -->
     <div class="field">
-      <label for="login-input">Username or Email</label>
+      <label for="login-input">Email</label>
       <input
         type="text"
         id="login-input"
-        placeholder="username or email"
+        placeholder="you@example.com"
         autocomplete="username"
         onkeydown="window.onEnter(event)"
       />
@@ -235,43 +235,6 @@ window.supabaseClient.auth.getSession().then(({ data }) => {
 <script>
 let pwVisible = false;
 
-// ─── DOMAIN LIST ────────────────────────────────
-const EMAIL_DOMAINS = [
-  'gmail.com',
-  'yahoo.com',
-  'outlook.com',
-  'hotmail.com',
-  'icloud.com'
-];
-
-// ─── FIND USER BY ANY DOMAIN ────────────────────
-async function findUserByUsername(username) {
-  const { data: profile } = await window.supabaseClient
-    .from('profiles')
-    .select('email, username')
-    .eq('username', username)
-    .maybeSingle();
-
-  if (profile && profile.email) {
-    return { email: profile.email, matched: true };
-  }
-
-  for (const domain of EMAIL_DOMAINS) {
-    const emailToTry = `${username}@${domain}`;
-    const { data: user } = await window.supabaseClient
-      .from('profiles')
-      .select('email, username')
-      .eq('email', emailToTry)
-      .maybeSingle();
-
-    if (user && user.email) {
-      return { email: user.email, matched: true, domain };
-    }
-  }
-
-  return { email: null, matched: false };
-}
-
 window.togglePw = function () {
   pwVisible = !pwVisible;
   const pwInput = document.getElementById('password');
@@ -314,25 +277,15 @@ window.login = async function () {
   if (!raw) { showErr('Username or email is required'); return; }
   if (!password) { showErr('Password is required'); return; }
 
-  let emailToUse = raw;
-
   if (!raw.includes('@')) {
-    setLoading(true, 'searching...');
-    const result = await findUserByUsername(raw);
-
-    if (!result.matched) {
-      setLoading(false);
-      showErr(`Username "${raw}" not found.`);
-      return;
-    }
-
-    emailToUse = result.email;
+    showErr('Please sign in using your email address.');
+    return;
   }
 
   setLoading(true, 'signing in...');
 
   const { error: signInErr } = await window.supabaseClient.auth.signInWithPassword({
-    email: emailToUse,
+    email: raw,
     password: password,
   });
 
