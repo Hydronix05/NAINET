@@ -11,10 +11,10 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 
 // ── GITHUB PAGES PROJECT BASE ──
-const APP_BASE = '/NAINET';
+// Static-page navigation works on GitHub Pages, OneCompiler, and local previews.
 function appPath(path = '') {
   const clean = String(path || '').replace(/^\/+|\/+$/g, '');
-  return APP_BASE + (clean ? '/' + clean : '/');
+  return './' + (clean ? clean + '.html' : 'index.html');
 }
 
 // ── GLOBALS ──
@@ -39,18 +39,19 @@ let _loadingEscapeDisabled = false;
 // ═══════════════════════════════════════════════════════════
 
 function getActivePageKey() {
-  const path = window.location.pathname.replace(/^\/NAINET(?=\/|$)/, '') || '/';
-  if (path === '/' || path === '/index.html') return 'home';
-  if (path.startsWith('/chat')) return 'chat';
-  if (path.startsWith('/profiles')) return 'profiles';
-  if (path.startsWith('/games/bloxdio')) return 'bloxdio';
-  if (path.startsWith('/games')) return 'games';
-  if (path.startsWith('/leaderboard')) return 'leaderboard';
-  if (path.startsWith('/settings')) return 'settings';
-  if (path.startsWith('/download')) return 'download';
-  if (path.startsWith('/notifications')) return 'notifications';
-  if (path.startsWith('/about')) return 'about';
-  if (path.startsWith('/feedback')) return 'feedback';
+  const file = window.location.pathname.split('/').pop() || 'index.html';
+  const page = file.replace(/\.html$/i, '').toLowerCase();
+  if (page === '' || page === 'index') return 'home';
+  if (page === 'chat') return 'chat';
+  if (page === 'profiles') return 'profiles';
+  if (page === 'bloxdio') return 'bloxdio';
+  if (page === 'games') return 'games';
+  if (page === 'leaderboard') return 'leaderboard';
+  if (page === 'settings') return 'settings';
+  if (page === 'download') return 'download';
+  if (page === 'notifications') return 'notifications';
+  if (page === 'about') return 'about';
+  if (page === 'feedback') return 'feedback';
   return '';
 }
 
@@ -1110,7 +1111,7 @@ async function initPage(pageInitFn) {
 
       // ── TIMEOUT ENFORCEMENT ──
       // Skip the check on /timeout itself to avoid redirect loop
-      const isTimeoutPage = window.location.pathname.replace(/^\/NAINET(?=\/|$)/, '').startsWith('/timeout');
+      const isTimeoutPage = window.location.pathname.endsWith('/timeout.html');
       if (!isTimeoutPage) {
         // Auto-clear expired timeouts (RPC handles both state + timeouts table)
         try {
