@@ -350,10 +350,10 @@ window.createAccount = async function () {
     if (error) throw error;
 
     if (data.session) {
-      window.location.href = '/onboarding';
+      window.location.href = './index.html';
       return;
     }
-    showSignupErr('Account created. If Supabase email confirmation is enabled, confirm your email before signing in.');
+    showSignupErr('Account created. You can now sign in with your email and password.');
   } catch (error) {
     console.error('Account creation failed:', error);
     showSignupErr(error.message || 'Could not create account. Please try again.');
