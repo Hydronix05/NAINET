@@ -44,7 +44,6 @@ function getActivePageKey() {
   if (path.startsWith('/notifications')) return 'notifications';
   if (path.startsWith('/about')) return 'about';
   if (path.startsWith('/feedback')) return 'feedback';
-  if (path.startsWith('/onboarding')) return 'onboarding';
   return '';
 }
 
@@ -890,7 +889,7 @@ async function loadUserProfile() {
   try {
     const { data: profile } = await supabaseClient
       .from('profiles')
-      .select('id, username, display_name, pfp_url, bio, streak, last_active_date, is_timed_out, timeout_until, roles, onboarding_completed_at, is_private, follower_count, following_count, verified, banner_url, links, pinned_post_id, location, created_at')
+      .select('id, username, display_name, pfp_url, bio, streak, last_active_date, is_timed_out, timeout_until, roles, is_private, follower_count, following_count, verified, banner_url, links, pinned_post_id, location, created_at')
       .eq('id', session.user.id)
       .single();
     if (profile) currentUser = profile;
@@ -1123,18 +1122,6 @@ async function initPage(pageInitFn) {
           return;
         }
 
-        // ── ONBOARDING ENFORCEMENT ──
-        // Skip on /onboarding itself (no loop). Skip for owners.
-        // Everyone else with onboarding_completed_at = null gets redirected.
-        const isOnboardingPage = window.location.pathname.startsWith('/onboarding');
-        const userRoles = Array.isArray(rechecked?.roles) ? rechecked.roles : [];
-        const isOwnerRole = userRoles.includes('owner');
-
-        if (!isOnboardingPage && !isOwnerRole && !rechecked?.onboarding_completed_at) {
-          _loadingInProgress = false;
-          window.location.replace('/onboarding');
-          return;
-        }
       }
 
       // ── CEIN: DAILY LOGIN CLAIM ──
