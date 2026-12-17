@@ -270,12 +270,10 @@ function parseChatRoute() {
   const params = new URLSearchParams(window.location.search);
   const q = params.get('c');
   if (q) return decodeURIComponent(q);
-  const m = window.location.pathname.match(/^\/chat\/(.+)$/);
-  if (m) return decodeURIComponent(m[1]);
-  return null;
+   return null;
 }
 function pushUrl(slug) {
-  const newPath = slug ? `/chat?c=${encodeURIComponent(slug)}` : '/chat';
+  const newPath = slug ? `chat.html?c=${encodeURIComponent(slug)}` : 'chat.html';
   if (window.location.pathname + window.location.search !== newPath) {
     history.pushState({ slug }, '', newPath);
   }
